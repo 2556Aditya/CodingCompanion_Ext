@@ -1,29 +1,45 @@
-// LeetSync background worker
-const FIREBASE_ENDPOINT = "https://savesubmission-276jideddq-uc.a.run.app" // <-- REPLACE this with your deployed function URL
+// -----------------------
+// BACKGROUND WORKER
+// -----------------------
+
+const FIREBASE_ENDPOINT = "https://savesubmission-276jideddq-uc.a.run.app";
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 1000;
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!message || message.action !== "SEND_TO_FIREBASE") {
-    sendResponse && sendResponse({ status: "ignored" });
-    return;
+// -----------------------
+// RETURN UID TO CONTENT SCRIPT
+// -----------------------
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.action === "GET_UID") {
+    chrome.storage.sync.get(["uid"], (data) => {
+      sendResponse({ uid: data.uid || null });
+    });
+    return true; // keep message channel open
   }
+});
 
-  const payload = message.payload || {};
-  console.log("LeetSync[BG]: Received", { question: payload.question });
+// -----------------------
+// HANDLE SUBMISSION SAVE
+// -----------------------
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action !== "SEND_TO_FIREBASE") return;
+
+  const payload = message.payload;
+  console.log("LeetSync[BG]: Received", payload);
 
   sendWithRetries(payload, MAX_RETRIES)
-    .then(result => sendResponse && sendResponse({ status: "ok", result }))
+    .then(result => sendResponse({ status: "ok", result }))
     .catch(err => {
       console.error("LeetSync[BG]: send failed", err);
-      sendResponse && sendResponse({ status: "error", error: String(err) });
+      sendResponse({ status: "error", error: String(err) });
     });
 
-  return true; // keep port open
+  return true;
 });
 
 async function sendWithRetries(payload, retries) {
   let lastErr = null;
+
   for (let i = 0; i < retries; i++) {
     try {
       const res = await fetch(FIREBASE_ENDPOINT, {
@@ -31,18 +47,19 @@ async function sendWithRetries(payload, retries) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} ${text}`);
-      }
-      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) throw new Error(await res.text());
+
+      const json = await res.json();
       console.log("LeetSync[BG]: saved", json);
       return json;
+
     } catch (err) {
       lastErr = err;
-      console.warn(`LeetSync[BG]: attempt ${i+1} failed`, err);
+      console.warn(`Attempt ${i + 1} failed`, err);
       await new Promise(r => setTimeout(r, RETRY_DELAY_MS));
     }
   }
+
   throw lastErr;
 }

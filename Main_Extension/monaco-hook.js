@@ -1,17 +1,31 @@
+// monaco-hook.js
 (function () {
-  const interval = setInterval(() => {
+  function attach() {
     try {
-      const models = monaco?.editor?.getModels?.();
-      if (models && models.length > 0) {
-        const editor = models[0];
-
-        window.getFullCodeFromMonaco = () => editor.getValue();
-
+      if (window.monaco && window.monaco.editor) {
         console.log("LeetSync: Monaco hook attached");
-        clearInterval(interval);
+
+        window.getFullCodeFromMonaco = function () {
+          try {
+            const models = window.monaco.editor.getModels();
+            if (models && models.length > 0) {
+              return models[0].getValue();
+            }
+          } catch (e) {
+            console.warn("LeetSync: Monaco getValue error", e);
+          }
+          return null;
+        };
+
+        return;
       }
-    } catch (err) {
-      // ignore until Monaco is ready
+    } catch (e) {
+      console.warn("LeetSync: Monaco hook error", e);
     }
-  }, 400);
+
+    // Monaco not ready yet – try again in 1s
+    setTimeout(attach, 1000);
+  }
+
+  attach();
 })();

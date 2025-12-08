@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LeetSync Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      padding: 15px;
+      width: 260px;
+    }
+    input, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border-radius: 5px;
+      border: none;
+      box-sizing: border-box;
+    }
+    input {
+      background: #222;
+      color: #fff;
+    }
+    button {
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+    #logoutBtn {
+      background: #550000;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h3>LeetSync Login</h3>
+
+  <input id="email" placeholder="Email" type="email" />
+  <input id="password" placeholder="Password" type="password" />
+
+  <button id="loginBtn">Login</button>
+  <button id="logoutBtn">Logout</button>
+
+  <p id="status"></p>
+
+  <!-- No external Firebase scripts here -->
+  <script src="popup.js"></script>
+</body>
+</html>
