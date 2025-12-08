@@ -2,13 +2,8 @@
 // Firebase REST CONFIG
 // =====================
 
-// Try to load local API key (not included in GitHub)
-try {
-  importScripts("popup.local.js");
-} catch (e) {
-  // Fallback if local key file does not exist
-  const API_KEY = "";
-}
+
+const API_KEY = "AIzaSyAfEu6b4yflwg9sj6ODa4Si0CvZa0k_oM4";
 
 // Firebase Auth REST endpoint for email/password sign-in
 const SIGNIN_URL =
