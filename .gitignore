@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Local extension API key
+Main_Extension/popup.local.js
+
+# Node modules
+node_modules/
+
+# Firebase functions dependencies
+Extension-firebase/functions/node_modules/
